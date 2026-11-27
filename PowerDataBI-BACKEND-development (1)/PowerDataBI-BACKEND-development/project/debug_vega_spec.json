@@ -1,0 +1,386 @@
+{
+    "vega_spec": {
+        "$schema": "https://vega.github.io/schema/vega-lite/v6.json",
+        "data": {
+            "url": "/api/business/1/dataset/6/json/"
+        },
+        "transform": [
+            {
+                "filter": "datum.amount_spent_usd != null"
+            },
+            {
+                "window": [
+                    {
+                        "op": "rank",
+                        "as": "rank"
+                    }
+                ],
+                "sort": [
+                    {
+                        "field": "amount_spent_usd",
+                        "order": "descending"
+                    }
+                ]
+            },
+            {
+                "filter": "datum.rank <= 7"
+            }
+        ],
+        "mark": "bar",
+        "encoding": {
+            "x": {
+                "field": "campaign_name",
+                "type": "nominal",
+                "axis": {
+                    "title": "Campaign Name"
+                }
+            },
+            "y": {
+                "field": "amount_spent_usd",
+                "type": "quantitative",
+                "axis": {
+                    "title": "Amount Spent (USD)"
+                }
+            },
+            "color": {
+                "field": "cost_per_results",
+                "type": "quantitative",
+                "legend": {
+                    "title": "Cost Per Lead"
+                }
+            }
+        },
+        "config": {
+            "background": "#fef9f3",
+            "font": "Poppins, Montserrat, system-ui, sans-serif",
+            "title": {
+                "fontSize": 24,
+                "fontWeight": 700,
+                "color": "#2d3436",
+                "anchor": "middle",
+                "align": "center"
+            },
+            "axis": {
+                "labelFontSize": 12,
+                "labelFontWeight": 500,
+                "labelColor": "#636e72",
+                "titleFontSize": 14,
+                "titleFontWeight": 600,
+                "titleColor": "#2d3436",
+                "gridColor": "#dfe6e9",
+                "gridOpacity": 0.8,
+                "gridWidth": 1.5,
+                "gridDash": [
+                    4,
+                    4
+                ],
+                "domain": false,
+                "ticks": true,
+                "tickColor": "#b2bec3",
+                "tickSize": 5,
+                "tickWidth": 2,
+                "labelPadding": 10
+            },
+            "legend": {
+                "orient": "right",
+                "direction": "vertical",
+                "fillColor": "#ffffff",
+                "strokeColor": "#dfe6e9",
+                "padding": 15,
+                "cornerRadius": 12,
+                "symbolSize": 120,
+                "titleFontSize": 13,
+                "titleFontWeight": 600,
+                "titleColor": "#2d3436",
+                "labelFontSize": 12,
+                "labelColor": "#636e72"
+            },
+            "bar": {
+                "cornerRadiusTopLeft": 8,
+                "cornerRadiusTopRight": 8,
+                "stroke": "#ffffff",
+                "strokeWidth": 2,
+                "binSpacing": 3
+            },
+            "line": {
+                "strokeWidth": 4,
+                "point": true,
+                "interpolate": "monotone"
+            },
+            "point": {
+                "size": 120,
+                "opacity": 1,
+                "strokeWidth": 3,
+                "stroke": "#ffffff",
+                "filled": true
+            },
+            "area": {
+                "fillOpacity": 0.8,
+                "strokeWidth": 3,
+                "interpolate": "monotone"
+            },
+            "arc": {
+                "stroke": "#ffffff",
+                "strokeWidth": 2
+            },
+            "view": {
+                "stroke": "#dfe6e9"
+            },
+            "range": {
+                "category": [
+                    "#ff6b6b",
+                    "#4ecdc4",
+                    "#ffe66d",
+                    "#a8e6cf",
+                    "#ff8b94",
+                    "#c7ceea"
+                ]
+            }
+        },
+        "width": "container",
+        "height": 420,
+        "autosize": {
+            "type": "fit",
+            "contains": "padding"
+        }
+    },
+    "agent_response": {
+        "query": "give me 7 campaigns with most budget spent in table format with their names , CPL, Leads and amount spend. and then a chart of that",
+        "query_raw": "give me 7 campaigns with most budget spent in table format with their names , CPL, Leads and amount spend. and then a chart of that",
+        "dataset": "C:/Users/BILAL-~1/AppData/Local/Temp/tmpu4yimezr.csv",
+        "visList": [
+            {
+                "attributes": [
+                    "campaign_name",
+                    "cost_per_results",
+                    "results",
+                    "amount_spent_usd"
+                ],
+                "queryPhrase": [
+                    "7 campaigns",
+                    "most budget spent",
+                    "CPL",
+                    "Leads",
+                    "amount spend",
+                    "chart"
+                ],
+                "visType": "None",
+                "tasks": [
+                    "sort",
+                    "filter"
+                ],
+                "inferenceType": "implicit",
+                "vlSpec": {
+                    "$schema": "https://vega.github.io/schema/vega-lite/v6.json",
+                    "data": {
+                        "url": "/api/business/1/dataset/6/json/"
+                    },
+                    "transform": [
+                        {
+                            "filter": "datum.amount_spent_usd != null"
+                        },
+                        {
+                            "window": [
+                                {
+                                    "op": "rank",
+                                    "as": "rank"
+                                }
+                            ],
+                            "sort": [
+                                {
+                                    "field": "amount_spent_usd",
+                                    "order": "descending"
+                                }
+                            ]
+                        },
+                        {
+                            "filter": "datum.rank <= 7"
+                        }
+                    ],
+                    "mark": "bar",
+                    "encoding": {
+                        "x": {
+                            "field": "campaign_name",
+                            "type": "nominal",
+                            "axis": {
+                                "title": "Campaign Name"
+                            }
+                        },
+                        "y": {
+                            "field": "amount_spent_usd",
+                            "type": "quantitative",
+                            "axis": {
+                                "title": "Amount Spent (USD)"
+                            }
+                        },
+                        "color": {
+                            "field": "cost_per_results",
+                            "type": "quantitative",
+                            "legend": {
+                                "title": "Cost Per Lead"
+                            }
+                        }
+                    },
+                    "config": {
+                        "background": "#fef9f3",
+                        "font": "Poppins, Montserrat, system-ui, sans-serif",
+                        "title": {
+                            "fontSize": 24,
+                            "fontWeight": 700,
+                            "color": "#2d3436",
+                            "anchor": "middle",
+                            "align": "center"
+                        },
+                        "axis": {
+                            "labelFontSize": 12,
+                            "labelFontWeight": 500,
+                            "labelColor": "#636e72",
+                            "titleFontSize": 14,
+                            "titleFontWeight": 600,
+                            "titleColor": "#2d3436",
+                            "gridColor": "#dfe6e9",
+                            "gridOpacity": 0.8,
+                            "gridWidth": 1.5,
+                            "gridDash": [
+                                4,
+                                4
+                            ],
+                            "domain": false,
+                            "ticks": true,
+                            "tickColor": "#b2bec3",
+                            "tickSize": 5,
+                            "tickWidth": 2,
+                            "labelPadding": 10
+                        },
+                        "legend": {
+                            "orient": "right",
+                            "direction": "vertical",
+                            "fillColor": "#ffffff",
+                            "strokeColor": "#dfe6e9",
+                            "padding": 15,
+                            "cornerRadius": 12,
+                            "symbolSize": 120,
+                            "titleFontSize": 13,
+                            "titleFontWeight": 600,
+                            "titleColor": "#2d3436",
+                            "labelFontSize": 12,
+                            "labelColor": "#636e72"
+                        },
+                        "bar": {
+                            "cornerRadiusTopLeft": 8,
+                            "cornerRadiusTopRight": 8,
+                            "stroke": "#ffffff",
+                            "strokeWidth": 2,
+                            "binSpacing": 3
+                        },
+                        "line": {
+                            "strokeWidth": 4,
+                            "point": true,
+                            "interpolate": "monotone"
+                        },
+                        "point": {
+                            "size": 120,
+                            "opacity": 1,
+                            "strokeWidth": 3,
+                            "stroke": "#ffffff",
+                            "filled": true
+                        },
+                        "area": {
+                            "fillOpacity": 0.8,
+                            "strokeWidth": 3,
+                            "interpolate": "monotone"
+                        },
+                        "arc": {
+                            "stroke": "#ffffff",
+                            "strokeWidth": 2
+                        },
+                        "view": {
+                            "stroke": "#dfe6e9"
+                        },
+                        "range": {
+                            "category": [
+                                "#ff6b6b",
+                                "#4ecdc4",
+                                "#ffe66d",
+                                "#a8e6cf",
+                                "#ff8b94",
+                                "#c7ceea"
+                            ]
+                        }
+                    },
+                    "width": "container",
+                    "height": 420,
+                    "autosize": {
+                        "type": "fit",
+                        "contains": "padding"
+                    }
+                }
+            }
+        ],
+        "attributeMap": {
+            "campaign_name": {
+                "name": "campaign_name",
+                "queryPhrase": [
+                    "campaigns",
+                    "names"
+                ],
+                "encode": true
+            },
+            "cost_per_results": {
+                "name": "cost_per_results",
+                "queryPhrase": [
+                    "CPL"
+                ],
+                "encode": false
+            },
+            "results": {
+                "name": "results",
+                "queryPhrase": [
+                    "Leads"
+                ],
+                "encode": false
+            },
+            "amount_spent_usd": {
+                "name": "amount_spent_usd",
+                "queryPhrase": [
+                    "amount spend"
+                ],
+                "encode": true
+            }
+        },
+        "taskMap": {
+            "sort": [
+                {
+                    "task": "sort",
+                    "queryPhrase": [
+                        "most budget spent"
+                    ],
+                    "values": [],
+                    "attributes": [
+                        "amount_spent_usd"
+                    ],
+                    "operator": "GT",
+                    "inferenceType": "explicit"
+                }
+            ],
+            "filter": [
+                {
+                    "task": "filter",
+                    "queryPhrase": [
+                        "7 campaigns"
+                    ],
+                    "values": [],
+                    "attributes": [],
+                    "operator": "",
+                    "inferenceType": "implicit"
+                }
+            ]
+        },
+        "visType": "None",
+        "visQueryPhrase": [
+            "chart"
+        ],
+        "dialogId": "0",
+        "queryId": "0"
+    }
+}
