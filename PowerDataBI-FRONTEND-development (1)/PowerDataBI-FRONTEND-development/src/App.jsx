@@ -18,6 +18,8 @@ import RolesPermissions from './pages/RolesPermissions';
 import BusinessSettings from './pages/BusinessSettings';
 import PersonalSettings from './pages/PersonalSettings';
 import Dashboard from './pages/Dashboard';
+import EcommercePage from "./pages/EcommercePage";
+import BusinessSimulatorPage from './pages/BusinessSimulatorPage';
 
 /**
  * URLNormalizer Component
@@ -77,11 +79,14 @@ export default function App() {
               <Route path="roles" element={<RolesPermissions />} />
               <Route path="settings" element={<BusinessSettings />} />
               <Route path="personal-settings" element={<PersonalSettings />} />
+              <Route path="ecommerce" element={<EcommercePage />} />
+              <Route path="business-simulator" element={<BusinessSimulatorPage />} />
             </Route>
 
             {/* Protected Dashboard routes - standalone, NOT nested in MainHome */}
             <Route path="/dashboard/:id" element={<ProtectedRoute><MainHome><Dashboard /></MainHome></ProtectedRoute>} />
             <Route path="/dashboard/:id/chart/:chartId" element={<ProtectedRoute><MainHome><Dashboard /></MainHome></ProtectedRoute>} />
+            
 
             {/* Catch all - redirect to login */}
             <Route path="*" element={<Navigate to="/login" replace />} />

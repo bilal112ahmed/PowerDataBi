@@ -691,6 +691,7 @@ export default function CausalAnalysisPanel({
       if (datasetId) {
         const colRes = await getDatasetColumns(businessId, datasetId);
         if (colRes.success && Array.isArray(colRes.data)) {
+          console.log("DATASET COLUMNS:", colRes.data);
           setColumns(colRes.data);
         }
       }

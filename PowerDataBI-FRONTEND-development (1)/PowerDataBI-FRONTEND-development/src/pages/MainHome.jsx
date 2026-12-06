@@ -6,6 +6,8 @@ import {
   LayoutDashboard,
   Users,
   Database,
+  ShoppingCart,
+  Calculator,
   Shield,
   Settings as SettingsIcon,
   PanelLeftClose,
@@ -18,6 +20,7 @@ import { getRoleColor, canManageMembers } from "../utils/rolePermissions";
 import { useAuth } from "../context/AuthContext";
 import apiClient from "../utils/apiClient";
 import { getAllMembers } from "../services/memberService";
+
 
 // Create context for current business
 export const BusinessContext = createContext();
@@ -192,6 +195,12 @@ export default function MainHome({ children }) {
     { icon: Database, label: "Manage Dataset", path: "/home/dataset" },
     { icon: Shield, label: "Roles and Permissions", path: "/home/roles" },
     { icon: SettingsIcon, label: "Business Settings", path: "/home/settings" },
+    { icon: ShoppingCart, label: "E-commerce Analytics", path: "/home/ecommerce" },
+    {
+  icon: Calculator,
+  label: "Business Simulator",
+  path: "/home/business-simulator",
+    },
   ];
 
   const isActive = (path) => location.pathname === path;

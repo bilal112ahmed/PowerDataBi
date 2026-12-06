@@ -10,6 +10,7 @@ import InsightsPanel from "../components/insights/InsightsPanel";
 import CausalAnalysisPanel from "../components/causal-analysis/CausalAnalysisPanel";
 import InsightSummaryPanel from "../components/summary/InsightSummaryPanel";
 import TrendAnalysisPanel from "../components/trend-analysis/TrendAnalysisPanel";
+import BusinessSimulatorPanel from "../components/business-simulator/BusinessSimulatorPanel";
 import ActionToolbar from "../components/dashboard/ActionToolbar";
 import { BusinessContext } from "./MainHome";
 import {
@@ -460,6 +461,7 @@ export default function Dashboard() {
             {/* Left Action Toolbar */}
             <div className="absolute left-0 top-1/2 -translate-y-1/2 z-30">
               <ActionToolbar
+                onShowSimulator={() => setShowBusinessSimulator(true)}
                 onShowSummary={() => setShowSummaryPanel(true)}
                 onShowCausal={() => setShowCausalPanel(true)}
                 onShowTrend={() => setShowTrendPanel(true)}

@@ -22,6 +22,7 @@ from django.conf import settings
 from django.conf.urls.static import static
 
 urlpatterns = [
+    path("api/business/<int:business_id>/ecommerce/", include("apps.ecommerce.urls")),
     path("admin/", admin.site.urls),
     path("api/", include("apps.api_gateway.api.urls")),
 ]
