@@ -14,7 +14,19 @@ const FIELDS = {
   quantity: "Quantity",
   price: "Unit price",
 };
-const CHANNELS = ["Meta Ads", "Google Ads", "TikTok Ads"];
+const CHANNELS = [
+  "Meta Ads (Facebook & Instagram)",
+  "TikTok Ads",
+  "Google Ads",
+  "YouTube Ads",
+  "LinkedIn Ads",
+  "Pinterest Ads",
+  "Snapchat Ads",
+  "X (Twitter) Ads",
+  "Reddit Ads",
+  "Amazon Ads",
+  "Microsoft / Bing Ads",
+];
 const money = (v) => Number(v || 0).toLocaleString(undefined, { maximumFractionDigits: 2 });
 const percent = (v) => Number(v || 0).toFixed(1) + "%";
 
@@ -44,9 +56,10 @@ export default function CrowdMindAIPage() {
   const [clusters, setClusters] = useState(4);
   const [syntheticCount, setSyntheticCount] = useState(10);
   const [budget, setBudget] = useState(100000);
-  const [selectedChannels, setSelectedChannels] = useState({ "Meta Ads": true, "Google Ads": true, "TikTok Ads": true });
-  const [channelBudgets, setChannelBudgets] = useState({ "Meta Ads": 0, "Google Ads": 0, "TikTok Ads": 0 });
-  const [roas, setRoas] = useState({ "Meta Ads": "", "Google Ads": "", "TikTok Ads": "" });
+  const [selectedChannels, setSelectedChannels] = useState(() => Object.fromEntries(CHANNELS.map((name) => [name, false])));
+  const [channelBudgets, setChannelBudgets] = useState(() => Object.fromEntries(CHANNELS.map((name) => [name, 0])));
+  const [roas, setRoas] = useState(() => Object.fromEntries(CHANNELS.map((name) => [name, ""])));
+
   const [result, setResult] = useState(null);
   const [loading, setLoading] = useState(false);
   const [loadingDatasets, setLoadingDatasets] = useState(false);
@@ -204,8 +217,8 @@ export default function CrowdMindAIPage() {
         </div>
 
         <div className="mt-6 border-t border-slate-100 pt-5">
-          <h3 className="mb-1 text-sm font-semibold text-slate-800">Campaign platform selection and budget allocation</h3>
-          <p className="mb-3 text-xs text-slate-500">Select the advertising platforms you plan to use, enter the exact spend for each selected platform, and provide your expected ROAS. The selected platform budgets must add up to the total campaign budget.</p>
+          <h3 className="mb-1 text-sm font-semibold text-slate-800">Choose your marketing platforms and allocate budget</h3>
+          <p className="mb-3 text-xs text-slate-500">Choose any combination of platforms below. Meta covers Facebook and Instagram advertising. Enter a planned budget and expected ROAS for each selected platform. Their budgets must add up to the total campaign budget.</p>
           <div className="grid gap-3 lg:grid-cols-3">
             {CHANNELS.map((channel) => <div key={channel} className={"rounded-xl border p-4 " + (selectedChannels[channel] ? "border-indigo-300 bg-indigo-50/40" : "border-slate-200 bg-slate-50")}>
               <label className="flex cursor-pointer items-center gap-2 text-sm font-semibold text-slate-800">
