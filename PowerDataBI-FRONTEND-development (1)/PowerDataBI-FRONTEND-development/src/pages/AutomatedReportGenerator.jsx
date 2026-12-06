@@ -63,7 +63,7 @@ function buildAnalysis(rows, config) {
   const totalRevenue = revenueKey ? filtered.reduce((sum, row) => sum + (numberValue(row[revenueKey]) || 0), 0) : null;
   const orderCount = orderKey
     ? new Set(filtered.map((row) => row[orderKey]).filter((v) => v !== null && v !== undefined && v !== "")).size
-    : filtered.length;
+    : null;
   const customers = customerKey
     ? new Set(filtered.map((row) => row[customerKey]).filter((v) => v !== null && v !== undefined && v !== "")).size
     : null;
@@ -184,7 +184,7 @@ export default function AutomatedReportGenerator() {
       ["Report", reportTitle], ["Business", currentBusiness?.name || "Business"],
       ["Dataset", selectedDataset?.dataset_title || selectedDataset?.file_name || "Dataset"],
       ["Records analysed", analysis.filteredCount], ["Total revenue", analysis.totalRevenue ?? "Not available"],
-      ["Total orders", analysis.orderCount], ["Average order value", analysis.averageOrderValue ?? "Not available"],
+      ["Total orders", analysis.orderCount ?? "Not available (order ID not detected)"], ["Average order value", analysis.averageOrderValue ?? "Not available"],
       ["Unique customers", analysis.customers ?? "Not available"], ["Total quantity", analysis.totalQuantity ?? "Not available"],
     ];
     XLSX.utils.book_append_sheet(workbook, XLSX.utils.aoa_to_sheet(summary), "Summary");
@@ -211,7 +211,7 @@ export default function AutomatedReportGenerator() {
       line(label, 13, true);
       if (id === "overview") line(`Dataset contains ${analysis.keys.length} columns and ${analysis.filteredCount} analysed records.`);
       if (id === "revenue") line(`Total revenue: ${analysis.totalRevenue == null ? "Not available" : money(analysis.totalRevenue)}`);
-      if (id === "orders") line(`Orders: ${analysis.orderCount} | Average order value: ${analysis.averageOrderValue == null ? "Not available" : money(analysis.averageOrderValue)}`);
+      if (id === "orders") line(`Orders: ${analysis.orderCount == null ? "Not available (order ID not detected)" : analysis.orderCount} | Average order value: ${analysis.averageOrderValue == null ? "Not available" : money(analysis.averageOrderValue)}`);
       if (id === "monthly") analysis.monthly.forEach((m) => line(`${m.month}: revenue ${m.revenue == null ? "N/A" : money(m.revenue)}, orders ${m.orders}`));
       if (id === "products") analysis.products.forEach((p, i) => line(`${i + 1}. ${p.product} — revenue ${p.revenue ? money(p.revenue) : "N/A"}, records ${p.records}`));
       if (id === "trends") analysis.insights.forEach((item) => line(`• ${item}`));
@@ -229,7 +229,7 @@ export default function AutomatedReportGenerator() {
       children.push(new Paragraph({ text: SECTIONS.find((s) => s.id === id)?.label || id, heading: HeadingLevel.HEADING_1 }));
       if (id === "overview") children.push(new Paragraph(`Dataset contains ${analysis.keys.length} columns and ${analysis.filteredCount} analysed records.`));
       if (id === "revenue") children.push(new Paragraph(`Total revenue: ${analysis.totalRevenue == null ? "Not available" : money(analysis.totalRevenue)}`));
-      if (id === "orders") children.push(new Paragraph(`Orders: ${analysis.orderCount} | Average order value: ${analysis.averageOrderValue == null ? "Not available" : money(analysis.averageOrderValue)}`));
+      if (id === "orders") children.push(new Paragraph(`Orders: ${analysis.orderCount == null ? "Not available (order ID not detected)" : analysis.orderCount} | Average order value: ${analysis.averageOrderValue == null ? "Not available" : money(analysis.averageOrderValue)}`));
       if (id === "monthly") analysis.monthly.forEach((m) => children.push(new Paragraph(`${m.month}: revenue ${m.revenue == null ? "N/A" : money(m.revenue)}, orders ${m.orders}`)));
       if (id === "products") analysis.products.forEach((p, i) => children.push(new Paragraph(`${i + 1}. ${p.product} — revenue ${p.revenue ? money(p.revenue) : "N/A"}, records ${p.records}`)));
       if (id === "trends") analysis.insights.forEach((item) => children.push(new Paragraph(item)));
@@ -295,7 +295,7 @@ export default function AutomatedReportGenerator() {
                 {[
                   ["Records",analysis.filteredCount.toLocaleString()],
                   ["Revenue",analysis.totalRevenue == null ? "N/A" : money(analysis.totalRevenue)],
-                  ["Orders",analysis.orderCount.toLocaleString()],
+                  ["Orders",analysis.orderCount == null ? "N/A" : analysis.orderCount.toLocaleString()],
                   ["Average order value",analysis.averageOrderValue == null ? "N/A" : money(analysis.averageOrderValue)],
                   ["Customers",analysis.customers == null ? "N/A" : analysis.customers.toLocaleString()],
                   ["Columns",analysis.keys.length],
@@ -303,7 +303,7 @@ export default function AutomatedReportGenerator() {
               </div>
               <div className="mt-5"><h3 className="mb-2 text-sm font-semibold text-gray-800">Detected columns</h3><div className="space-y-1 text-xs text-gray-600">{Object.entries(analysis.detected).map(([k,v]) => <p key={k}><span className="font-medium text-gray-800">{k.replace("Key","")}:</span> {v || "Not detected"}</p>)}</div></div>
               {activeSections.includes("trends") && <div className="mt-5"><h3 className="mb-2 text-sm font-semibold text-gray-800">Key insights</h3><ul className="list-disc space-y-1 pl-5 text-sm text-gray-600">{analysis.insights.map((item,i) => <li key={i}>{item}</li>)}</ul></div>}
-              {activeSections.includes("monthly") && analysis.monthly.length > 0 && <div className="mt-5"><h3 className="mb-2 text-sm font-semibold text-gray-800">Monthly performance</h3><div className="max-h-48 overflow-auto"><table className="w-full text-left text-xs"><thead><tr className="border-b text-gray-500"><th className="py-2">Month</th><th>Revenue</th><th>Orders</th></tr></thead><tbody>{analysis.monthly.map((m) => <tr key={m.month} className="border-b border-gray-100"><td className="py-2">{m.month}</td><td>{m.revenue == null ? "—" : money(m.revenue)}</td><td>{m.orders}</td></tr>)}</tbody></table></div></div>}
+              {activeSections.includes("monthly") && analysis.monthly.length > 0 && <div className="mt-5"><h3 className="mb-2 text-sm font-semibold text-gray-800">Monthly performance</h3><div className="max-h-48 overflow-auto"><table className="w-full text-left text-xs"><thead><tr className="border-b text-gray-500"><th className="py-2">Month</th><th>Revenue</th><th>Orders</th></tr></thead><tbody>{analysis.monthly.map((m) => <tr key={m.month} className="border-b border-gray-100"><td className="py-2">{m.month}</td><td>{m.revenue == null ? "—" : money(m.revenue)}</td><td>{m.orders == null ? "—" : m.orders}</td></tr>)}</tbody></table></div></div>}
             </>}
           </section>
         </div>
