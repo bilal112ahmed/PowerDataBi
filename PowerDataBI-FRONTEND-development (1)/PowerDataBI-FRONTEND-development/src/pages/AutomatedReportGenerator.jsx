@@ -1,6 +1,6 @@
 import { useContext, useEffect, useMemo, useState } from "react";
 import { FileText, FileSpreadsheet, Download, RefreshCw, AlertCircle, CheckCircle2, BarChart3 } from "lucide-react";
-import { Document, Packer, Paragraph, TextRun, HeadingLevel, Table, TableRow, TableCell, WidthType } from "docx";
+import { Document, Packer, Paragraph, TextRun, HeadingLevel } from "docx";
 import { jsPDF } from "jspdf";
 import * as XLSX from "xlsx";
 import { BusinessContext } from "./MainHome";
@@ -177,12 +177,6 @@ export default function AutomatedReportGenerator() {
   const activeSections = reportType === "complete" ? SECTIONS.map((s) => s.id) : sections;
   const selectedDataset = datasets.find((d) => String(d.id) === String(datasetId));
   const toggleSection = (id) => setSections((prev) => prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]);
-
-  const rowsForSection = (section) => {
-    if (section === "monthly") return analysis.monthly.map((m) => [m.month, m.revenue == null ? "Not available" : money(m.revenue), m.orders, m.records]);
-    if (section === "products") return analysis.products.map((p) => [p.product, p.revenue ? money(p.revenue) : "—", p.quantity || "—", p.records]);
-    return [];
-  };
 
   const exportExcel = () => {
     const workbook = XLSX.utils.book_new();
