@@ -317,85 +317,81 @@ def generate_synthetic_customers(transactions, count=10, clusters=4):
 
 
 def optimize_campaign(budget=100000, channel_roas=None):
-    """Find a 5%-step budget split using user-provided ROAS assumptions and capacity caps."""
+    """Calculate campaign results from the exact platform budgets chosen by the user."""
     budget = max(0.0, min(float(budget), 1_000_000_000.0))
     channel_roas = channel_roas or {}
     channels = []
     for name, config in channel_roas.items():
         if isinstance(config, (int, float)):
-            roas, cap = float(config), 1.0
+            roas, spend = float(config), 0.0
         else:
             roas = float(config.get("roas", 0))
-            cap = float(config.get("max_share", 1))
+            spend = float(config.get("budget", 0))
         if roas > 0:
-            channels.append({"channel": str(name), "roas": roas, "max_share": min(1.0, max(0.0, cap))})
+            if spend < 0:
+                raise ValueError("Platform budgets cannot be negative.")
+            channels.append({
+                "channel": str(name),
+                "roas": roas,
+                "budget": spend,
+            })
+
     if not channels:
         return {
             "status": "needs_inputs",
-            "message": "Enter an expected ROAS greater than zero for at least one marketing channel.",
+            "message": "Select at least one advertising platform and enter its expected ROAS.",
             "budget": round(budget, 2),
             "allocations": [],
         }
-    if len(channels) > 5:
-        channels = sorted(channels, key=lambda item: item["roas"], reverse=True)[:5]
-    best_value, best_split = -1.0, None
-    steps = range(21)
-    for split in itertools.product(steps, repeat=len(channels)):
-        if sum(split) != 20:
-            continue
-        shares = [part / 20 for part in split]
-        if any(share > channel["max_share"] + 1e-9 for share, channel in zip(shares, channels)):
-            continue
-        expected_revenue = sum(budget * share * channel["roas"] for share, channel in zip(shares, channels))
-        if expected_revenue > best_value:
-            best_value, best_split = expected_revenue, shares
-    if best_split is None:
-        return {
-            "status": "invalid_caps",
-            "message": "The channel maximum-share limits do not allow the full budget to be allocated.",
-            "budget": round(budget, 2),
-            "allocations": [],
-        }
+
+    allocated_total = sum(item["budget"] for item in channels)
+    if abs(allocated_total - budget) > 0.01:
+        raise ValueError(
+            "Selected platform budgets must add up to the total campaign budget. "
+            f"Allocated: {allocated_total:.2f}; total: {budget:.2f}."
+        )
+
     allocations = []
-    for channel, share in zip(channels, best_split):
-        spend = budget * share
+    for channel in channels:
+        spend = channel["budget"]
         allocations.append({
             "channel": channel["channel"],
-            "allocation_pct": round(share * 100, 1),
+            "allocation_pct": round((spend / budget * 100) if budget else 0, 1),
             "budget": round(spend, 2),
             "assumed_roas": round(channel["roas"], 2),
             "estimated_revenue": round(spend * channel["roas"], 2),
         })
+
     estimated_revenue = sum(item["estimated_revenue"] for item in allocations)
     return {
         "status": "optimized",
         "budget": round(budget, 2),
+        "allocated_budget": round(allocated_total, 2),
         "estimated_revenue": round(estimated_revenue, 2),
         "estimated_return_after_ad_spend": round(estimated_revenue - budget, 2),
-        "assumption": "Optimization uses the ROAS and channel capacity assumptions entered by the user; these are not inferred from sales data.",
+        "assumption": "Platform selection, spend and expected ROAS are supplied by the user. Revenue estimates are projections, not actual sales.",
         "allocations": allocations,
     }
 
 
 def compare_channel_roas(budget=100000, channel_roas=None):
-    """Show every entered channel ROAS independently of the optimized budget split."""
+    """Calculate projected revenue using the exact budget entered for each selected platform."""
     budget = max(0.0, min(float(budget), 1_000_000_000.0))
-    channels = []
+    rows = []
     for name, config in (channel_roas or {}).items():
-        roas = float(config if isinstance(config, (int, float)) else config.get("roas", 0))
+        if isinstance(config, (int, float)):
+            roas, spend = float(config), 0.0
+        else:
+            roas = float(config.get("roas", 0))
+            spend = float(config.get("budget", 0))
         if roas > 0:
-            channels.append((str(name), roas))
-    reference_budget = budget / max(1, len(channels))
-    return [
-        {
-            "channel": name,
-            "assumed_roas": round(roas, 2),
-            "reference_budget": round(reference_budget, 2),
-            "estimated_revenue_at_equal_split": round(reference_budget * roas, 2),
-        }
-        for name, roas in channels
-    ]
-
+            rows.append({
+                "channel": str(name),
+                "assumed_roas": round(roas, 2),
+                "reference_budget": round(spend, 2),
+                "estimated_revenue_at_equal_split": round(spend * roas, 2),
+            })
+    return rows
 
 def analyze_dataset(frame, overrides=None, horizon_days=30, clusters=4, synthetic_count=10, budget=100000, channel_roas=None):
     frame = prepare_dataframe(frame)
