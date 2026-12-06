@@ -176,4 +176,4 @@ scipy==1.15.3
 
 gunicorn==23.0.0
 
-
+scikit-learn==1.7.2

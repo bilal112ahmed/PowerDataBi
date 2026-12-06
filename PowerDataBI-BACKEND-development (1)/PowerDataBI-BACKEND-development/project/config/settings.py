@@ -81,6 +81,7 @@ EXTERNAL_APPS = [
     "apps.business",
     "apps.dataset",
     "apps.dashboard",
+    "apps.crowdmind",
 ]
 
 INSTALLED_APPS += EXTERNAL_APPS
