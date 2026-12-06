@@ -251,6 +251,15 @@ export default function CrowdMindAIPage() {
           </> : <p className="text-sm text-amber-800">{result.synthetic_error}</p>}
         </Panel>
 
+        <Panel title="Channel ROAS comparison" description="Each entered channel is calculated and displayed separately using an equal-share reference budget, regardless of the optimized allocation.">
+          {result.channel_roas_comparison && result.channel_roas_comparison.length ? <div className="overflow-x-auto">
+            <table className="w-full min-w-[620px] text-left text-sm">
+              <thead className="border-b text-xs uppercase text-slate-500"><tr><th className="py-2 pr-3">Channel</th><th className="py-2 pr-3">Entered ROAS</th><th className="py-2 pr-3">Reference budget</th><th className="py-2">Estimated revenue</th></tr></thead>
+              <tbody>{result.channel_roas_comparison.map((item) => <tr key={item.channel} className="border-b border-slate-100"><td className="py-3 pr-3 font-medium">{item.channel}</td><td className="py-3 pr-3">{item.assumed_roas}x</td><td className="py-3 pr-3">{money(item.reference_budget)}</td><td className="py-3">{money(item.estimated_revenue_at_equal_split)}</td></tr>)}</tbody>
+            </table>
+          </div> : <p className="rounded-lg bg-blue-50 p-3 text-sm text-blue-800">Enter a positive ROAS for Meta, Google or TikTok to see its channel-level calculation.</p>}
+        </Panel>
+
         <Panel title="Marketing campaign budget optimizer" description="Allocation uses only the expected ROAS values entered above.">
           {campaign && campaign.status === "optimized" ? <>
             <div className="mb-4 grid gap-3 sm:grid-cols-3"><Metric label="Total budget" value={money(campaign.budget)} /><Metric label="Estimated revenue" value={money(campaign.estimated_revenue)} /><Metric label="Return after ad spend" value={money(campaign.estimated_return_after_ad_spend)} /></div>
