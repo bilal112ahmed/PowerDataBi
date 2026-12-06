@@ -8,6 +8,7 @@ import {
   Database,
   ShoppingCart,
   Calculator,
+  FileBarChart,
   Shield,
   Settings as SettingsIcon,
   PanelLeftClose,
@@ -201,6 +202,11 @@ export default function MainHome({ children }) {
   label: "Business Simulator",
   path: "/home/business-simulator",
     },
+    {
+  icon: FileBarChart,
+  label: "Automated Report Generator",
+  path: "/home/automated-reports",
+},
   ];
 
   const isActive = (path) => location.pathname === path;
