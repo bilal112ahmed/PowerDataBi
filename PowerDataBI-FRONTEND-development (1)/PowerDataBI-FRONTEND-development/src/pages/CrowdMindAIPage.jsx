@@ -44,6 +44,8 @@ export default function CrowdMindAIPage() {
   const [clusters, setClusters] = useState(4);
   const [syntheticCount, setSyntheticCount] = useState(10);
   const [budget, setBudget] = useState(100000);
+  const [selectedChannels, setSelectedChannels] = useState({ "Meta Ads": true, "Google Ads": true, "TikTok Ads": true });
+  const [channelBudgets, setChannelBudgets] = useState({ "Meta Ads": 0, "Google Ads": 0, "TikTok Ads": 0 });
   const [roas, setRoas] = useState({ "Meta Ads": "", "Google Ads": "", "TikTok Ads": "" });
   const [result, setResult] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -101,9 +103,31 @@ export default function CrowdMindAIPage() {
     setError("");
     setResult(null);
     try {
+      const enabledChannels = CHANNELS.filter((name) => selectedChannels[name]);
+      if (!enabledChannels.length) {
+        setError("Select at least one advertising platform.");
+        setLoading(false);
+        return;
+      }
+      const allocatedTotal = enabledChannels.reduce((sum, name) => sum + Number(channelBudgets[name] || 0), 0);
+      if (Math.abs(allocatedTotal - Number(budget)) > 0.01) {
+        setError("The sum of selected platform budgets (" + money(allocatedTotal) + ") must equal the total campaign budget (" + money(budget) + ").");
+        setLoading(false);
+        return;
+      }
+      const missingRoas = enabledChannels.filter((name) => !(Number(roas[name]) > 0));
+      if (missingRoas.length) {
+        setError("Enter an expected ROAS greater than zero for: " + missingRoas.join(", "));
+        setLoading(false);
+        return;
+      }
       const channelRoas = {};
-      Object.entries(roas).forEach(([name, value]) => {
-        if (value !== "" && Number(value) > 0) channelRoas[name] = { roas: Number(value), max_share: 1 };
+      enabledChannels.forEach((name) => {
+        channelRoas[name] = {
+          roas: Number(roas[name]),
+          budget: Number(channelBudgets[name]),
+          max_share: 1,
+        };
       });
       const response = await apiClient.post(
         "/business/" + currentBusiness.id + "/crowdmind/analyze/",
@@ -180,12 +204,31 @@ export default function CrowdMindAIPage() {
         </div>
 
         <div className="mt-6 border-t border-slate-100 pt-5">
-          <h3 className="mb-1 text-sm font-semibold text-slate-800">Expected channel ROAS assumptions</h3>
-          <p className="mb-3 text-xs text-slate-500">Enter your own expected return-on-ad-spend values. CrowdMind will not invent channel performance data.</p>
-          <div className="grid gap-3 sm:grid-cols-3">
-            {CHANNELS.map((channel) => <label key={channel} className="text-sm font-medium text-slate-700">{channel} ROAS
-              <input type="number" min="0" step="0.1" placeholder="e.g. 3.0" value={roas[channel]} onChange={(e) => setRoas((old) => ({ ...old, [channel]: e.target.value }))} className="mt-2 w-full rounded-lg border border-slate-300 px-3 py-2.5 font-normal" />
-            </label>)}
+          <h3 className="mb-1 text-sm font-semibold text-slate-800">Campaign platform selection and budget allocation</h3>
+          <p className="mb-3 text-xs text-slate-500">Select the advertising platforms you plan to use, enter the exact spend for each selected platform, and provide your expected ROAS. The selected platform budgets must add up to the total campaign budget.</p>
+          <div className="grid gap-3 lg:grid-cols-3">
+            {CHANNELS.map((channel) => <div key={channel} className={"rounded-xl border p-4 " + (selectedChannels[channel] ? "border-indigo-300 bg-indigo-50/40" : "border-slate-200 bg-slate-50")}>
+              <label className="flex cursor-pointer items-center gap-2 text-sm font-semibold text-slate-800">
+                <input type="checkbox" checked={selectedChannels[channel]} onChange={(e) => {
+                  const checked = e.target.checked;
+                  setSelectedChannels((old) => ({ ...old, [channel]: checked }));
+                  if (!checked) setChannelBudgets((old) => ({ ...old, [channel]: 0 }));
+                }} className="h-4 w-4 accent-indigo-600" />
+                {channel}
+              </label>
+              {selectedChannels[channel] ? <>
+                <label className="mt-4 block text-xs font-medium text-slate-600">Planned budget
+                  <input type="number" min="0" step="0.01" value={channelBudgets[channel]} onChange={(e) => setChannelBudgets((old) => ({ ...old, [channel]: e.target.value }))} className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm font-normal" />
+                </label>
+                <label className="mt-3 block text-xs font-medium text-slate-600">Expected ROAS
+                  <input type="number" min="0" step="0.1" placeholder="e.g. 3.0" value={roas[channel]} onChange={(e) => setRoas((old) => ({ ...old, [channel]: e.target.value }))} className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm font-normal" />
+                </label>
+              </> : <p className="mt-4 text-xs text-slate-500">Not selected — no budget will be assigned.</p>}
+            </div>)}
+          </div>
+          <div className="mt-3 flex flex-wrap justify-between gap-2 rounded-lg bg-slate-100 p-3 text-sm">
+            <span>Allocated platform budget: <strong>{money(CHANNELS.filter((name) => selectedChannels[name]).reduce((sum, name) => sum + Number(channelBudgets[name] || 0), 0))}</strong></span>
+            <span>Total campaign budget: <strong>{money(budget)}</strong></span>
           </div>
         </div>
 
