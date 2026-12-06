@@ -377,6 +377,26 @@ def optimize_campaign(budget=100000, channel_roas=None):
     }
 
 
+def compare_channel_roas(budget=100000, channel_roas=None):
+    """Show every entered channel ROAS independently of the optimized budget split."""
+    budget = max(0.0, min(float(budget), 1_000_000_000.0))
+    channels = []
+    for name, config in (channel_roas or {}).items():
+        roas = float(config if isinstance(config, (int, float)) else config.get("roas", 0))
+        if roas > 0:
+            channels.append((str(name), roas))
+    reference_budget = budget / max(1, len(channels))
+    return [
+        {
+            "channel": name,
+            "assumed_roas": round(roas, 2),
+            "reference_budget": round(reference_budget, 2),
+            "estimated_revenue_at_equal_split": round(reference_budget * roas, 2),
+        }
+        for name, roas in channels
+    ]
+
+
 def analyze_dataset(frame, overrides=None, horizon_days=30, clusters=4, synthetic_count=10, budget=100000, channel_roas=None):
     frame = prepare_dataframe(frame)
     columns = detect_columns(frame, overrides)
@@ -412,6 +432,7 @@ def analyze_dataset(frame, overrides=None, horizon_days=30, clusters=4, syntheti
         "synthetic_customers": None,
         "synthetic_error": None,
         "campaign_optimization": optimize_campaign(budget, channel_roas),
+        "channel_roas_comparison": compare_channel_roas(budget, channel_roas),
     }
     try:
         result["prediction"] = train_purchase_models(transactions, horizon_days)
