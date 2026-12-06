@@ -20,6 +20,7 @@ import PersonalSettings from './pages/PersonalSettings';
 import Dashboard from './pages/Dashboard';
 import EcommercePage from "./pages/EcommercePage";
 import BusinessSimulatorPage from './pages/BusinessSimulatorPage';
+import AutomatedReportGenerator from './pages/AutomatedReportGenerator';
 
 /**
  * URLNormalizer Component
@@ -81,6 +82,7 @@ export default function App() {
               <Route path="personal-settings" element={<PersonalSettings />} />
               <Route path="ecommerce" element={<EcommercePage />} />
               <Route path="business-simulator" element={<BusinessSimulatorPage />} />
+              <Route path="reports" element={<AutomatedReportGenerator />} />
             </Route>
 
             {/* Protected Dashboard routes - standalone, NOT nested in MainHome */}
