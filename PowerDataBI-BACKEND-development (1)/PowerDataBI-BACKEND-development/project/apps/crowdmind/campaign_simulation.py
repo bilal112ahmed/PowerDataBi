@@ -73,14 +73,21 @@ def run_campaign_simulation(business_id, campaign):
     audience = int(campaign.audience_size or baseline["customers"])
     audience = max(1, min(audience, 1000000000))
     defaults = CHANNEL_BENCHMARKS.get(campaign.channel, CHANNEL_BENCHMARKS["Other"])
+    profile = str(cfg.get("assumption_profile", "expected")).lower()
+    if profile not in {"conservative", "expected", "optimistic"}:
+        profile = "expected"
+    # Planning presets are transparent scenario assumptions, not claimed historical
+    # conversion measurements. Explicit advanced values override these defaults.
+    profile_cost_factor = {"conservative": 1.15, "expected": 1.0, "optimistic": 0.90}[profile]
+    profile_rate_factor = {"conservative": 0.85, "expected": 1.0, "optimistic": 1.15}[profile]
     rates = {
-        "cpm": _num(cfg.get("cpm"), defaults["cpm"], 1, 1000000),
-        "engagement_rate": _num(cfg.get("engagement_rate"), defaults["engagement_rate"], 0, 100),
-        "ctr": _num(cfg.get("ctr"), defaults["ctr"], 0, 100),
-        "landing_page_rate": _num(cfg.get("landing_page_rate"), 90, 0, 100),
-        "add_to_cart_rate": _num(cfg.get("add_to_cart_rate"), 8, 0, 100),
-        "checkout_rate": _num(cfg.get("checkout_rate"), 45, 0, 100),
-        "purchase_rate": _num(cfg.get("purchase_rate"), 55, 0, 100),
+        "cpm": _num(cfg.get("cpm"), defaults["cpm"] * profile_cost_factor, 1, 1000000),
+        "engagement_rate": _num(cfg.get("engagement_rate"), defaults["engagement_rate"] * profile_rate_factor, 0, 100),
+        "ctr": _num(cfg.get("ctr"), defaults["ctr"] * profile_rate_factor, 0, 100),
+        "landing_page_rate": _num(cfg.get("landing_page_rate"), 90 * profile_rate_factor, 0, 100),
+        "add_to_cart_rate": _num(cfg.get("add_to_cart_rate"), 8 * profile_rate_factor, 0, 100),
+        "checkout_rate": _num(cfg.get("checkout_rate"), 45 * profile_rate_factor, 0, 100),
+        "purchase_rate": _num(cfg.get("purchase_rate"), 55 * profile_rate_factor, 0, 100),
     }
     scenarios = {
         "low": _funnel(budget, audience, baseline["average_order_value"], rates, .8),
@@ -94,6 +101,7 @@ def run_campaign_simulation(business_id, campaign):
                      "channel": campaign.channel, "budget": round(budget, 2),
                      "duration_days": campaign.duration_days, "audience_size": audience},
         "historical_baseline": baseline, "scenarios": scenarios, "assumptions": rates,
+        "assumption_profile": profile,
         "evidence_level": evidence,
         "funnel": [{"stage": label, "value": value} for label, value in [
             ("Potential audience", audience), ("Reach", exp["reach"]), ("Impressions", exp["impressions"]),
