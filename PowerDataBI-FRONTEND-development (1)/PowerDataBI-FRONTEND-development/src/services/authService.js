@@ -198,7 +198,7 @@ const authService = {
         success: true,
         message: response.data.message || "Logged out successfully",
       };
-    } catch (error) {
+    } catch {
       // Clear local storage even if API call fails
       localStorage.removeItem("access_token");
       localStorage.removeItem("refresh_token");
