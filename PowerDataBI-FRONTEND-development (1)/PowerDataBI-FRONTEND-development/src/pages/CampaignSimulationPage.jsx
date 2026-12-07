@@ -32,6 +32,8 @@ export default function CampaignSimulationPage() {
   const [cart, setCart] = useState("8");
   const [checkout, setCheckout] = useState("45");
   const [purchase, setPurchase] = useState("55");
+  const [assumptionProfile, setAssumptionProfile] = useState("expected");
+  const [showAdvanced, setShowAdvanced] = useState(false);
   const [result, setResult] = useState(null);
   const [comparison, setComparison] = useState([]);
   const [selected, setSelected] = useState([]);
@@ -117,9 +119,12 @@ export default function CampaignSimulationPage() {
         budget: Number(budget), duration_days: Number(duration),
         audience_size: Number(audience) > 0 ? Number(audience) : 0,
         configuration: {
-          cpm: Number(cpm), engagement_rate: Number(engagement), ctr: Number(ctr),
-          landing_page_rate: Number(landing), add_to_cart_rate: Number(cart),
-          checkout_rate: Number(checkout), purchase_rate: Number(purchase),
+          assumption_profile: assumptionProfile,
+          ...(showAdvanced ? {
+            cpm: Number(cpm), engagement_rate: Number(engagement), ctr: Number(ctr),
+            landing_page_rate: Number(landing), add_to_cart_rate: Number(cart),
+            checkout_rate: Number(checkout), purchase_rate: Number(purchase),
+          } : {}),
         },
       });
       const id = created.data.data.id;
@@ -190,14 +195,27 @@ export default function CampaignSimulationPage() {
       </section>
       <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
         <div className="mb-4 flex items-center gap-2"><Activity className="text-indigo-600" size={19} /><div><h2 className="font-semibold text-slate-900">Funnel assumptions</h2><p className="text-xs text-slate-500">Editable planning rates and media cost assumptions.</p></div></div>
-        <div className="grid grid-cols-2 gap-3">
+        <p className="mb-3 text-xs leading-5 text-slate-500">Choose a planning style. We use channel benchmarks and clearly label the results as estimates; you do not need to know marketing percentages.</p>
+        <div className="space-y-2">
+          {[
+            ["conservative", "Conservative", "Safer estimates with higher media costs and lower conversion rates."],
+            ["expected", "Expected", "Balanced default using typical channel benchmarks."],
+            ["optimistic", "Optimistic", "More ambitious estimates with lower media costs and higher conversion rates."],
+          ].map(([value, title, description]) => <label key={value} className={"flex cursor-pointer gap-3 rounded-lg border p-3 " + (assumptionProfile === value ? "border-indigo-500 bg-indigo-50" : "border-slate-200")}>
+            <input type="radio" name="assumptionProfile" value={value} checked={assumptionProfile === value} onChange={() => setAssumptionProfile(value)} className="mt-1" />
+            <span><span className="block text-sm font-semibold text-slate-800">{title}</span><span className="mt-0.5 block text-xs text-slate-500">{description}</span></span>
+          </label>)}
+        </div>
+        <button type="button" onClick={() => setShowAdvanced((v) => !v)} className="mt-3 text-xs font-semibold text-indigo-700 hover:underline">{showAdvanced ? "Hide advanced assumptions" : "Advanced: customize marketing rates"}</button>
+        {showAdvanced && <div className="mt-3 grid grid-cols-2 gap-3 rounded-lg bg-slate-50 p-3">
           {[
             ["CPM", cpm, setCpm, 1], ["Engagement %", engagement, setEngagement, 0],
             ["CTR %", ctr, setCtr, 0], ["Landing load %", landing, setLanding, 0],
             ["Add-to-cart %", cart, setCart, 0], ["Checkout %", checkout, setCheckout, 0],
             ["Purchase %", purchase, setPurchase, 0],
           ].map(([title, value, setter, min]) => <div key={title}><label className={label}>{title}</label><input className={field} type="number" min={min} max={title === "CPM" ? 1000000 : 100} step="0.1" value={value} onChange={(e) => setter(e.target.value)} /></div>)}
-        </div>
+          <p className="col-span-2 text-xs text-slate-500">Custom rates override the selected planning profile.</p>
+        </div>}
         <button type="submit" disabled={busy || loading || !businessId} className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-3 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"><Play size={16} />{busy ? "Running simulation..." : "Save & run simulation"}</button>
       </section>
     </form>
