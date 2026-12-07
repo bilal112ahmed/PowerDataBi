@@ -34,6 +34,7 @@ export default function Dashboard() {
   const [showCausalPanel, setShowCausalPanel] = useState(false);
   const [showSummaryPanel, setShowSummaryPanel] = useState(false);
   const [showTrendPanel, setShowTrendPanel] = useState(false);
+  const [showBusinessSimulator, setShowBusinessSimulator] = useState(false);
   const [notification, setNotification] = useState(null);
   const [highlightedGraphId, setHighlightedGraphId] = useState(null);
 
@@ -627,6 +628,13 @@ export default function Dashboard() {
           onClose={() => setShowTrendPanel(false)}
           businessId={currentBusiness?.id}
           dashboardId={id}
+        />
+      )}
+      {showBusinessSimulator && (
+        <BusinessSimulatorPanel
+          onClose={() => setShowBusinessSimulator(false)}
+          businessName={currentBusiness?.name}
+          dashboardName={dashboardDetails?.name}
         />
       )}
     </main>
