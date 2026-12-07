@@ -1,5 +1,3 @@
-import { useState, useEffect } from "react";
-
 export function TextInput({ label, value, onChange, placeholder }) {
     return (
         <div className="space-y-1">
