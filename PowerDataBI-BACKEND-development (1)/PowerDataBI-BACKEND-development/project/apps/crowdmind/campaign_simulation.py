@@ -108,5 +108,5 @@ def run_campaign_simulation(business_id, campaign):
             ("Engagements", exp["engagements"]), ("Link clicks", exp["link_clicks"]),
             ("Landing visits", exp["landing_visits"]), ("Add to carts", exp["add_to_carts"]),
             ("Checkouts", exp["checkouts"]), ("Purchases", exp["purchases"])]],
-        "methodology": "AOV, customer count, repeat-customer share and observed dates come from the selected dataset. CPM and funnel rates are editable assumptions/channel benchmarks. Low/high scenarios vary funnel rates by 20%; these are sensitivity ranges, not calibrated confidence intervals.",
+        "methodology": "AOV, customer count, repeat-customer share and observed dates come from the selected dataset. CPM and funnel rates use channel benchmarks and the selected planning profile unless advanced custom values are supplied. These are planning assumptions, not measured historical conversion rates. Low/high scenarios vary funnel rates by 20%; these are sensitivity ranges, not calibrated confidence intervals.",
     }
