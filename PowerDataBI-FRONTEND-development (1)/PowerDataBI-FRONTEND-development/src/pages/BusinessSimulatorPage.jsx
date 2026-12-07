@@ -275,9 +275,6 @@ export default function BusinessSimulatorPage() {
 
   const actualOrders = completedOrders.length;
 
-  const actualProfit = totalSales - fixedCosts -
-    totalSales * (variableCostPercent / 100);
-
   // ---------- Projected Business Performance ----------
 
   const projectedOrders = Math.max(
