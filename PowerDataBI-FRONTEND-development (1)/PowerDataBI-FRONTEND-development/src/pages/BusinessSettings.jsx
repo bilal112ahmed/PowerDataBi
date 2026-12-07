@@ -2,7 +2,6 @@ import { useState, useContext, useEffect } from "react";
 import { Building2, Save, X, ShieldAlert } from "lucide-react";
 import BackButton from "../components/utils/BackButton";
 import ImageUpload from "../components/utils/ImageUpload";
-import { mockUser } from "../data/mockUserData";
 import { BusinessContext } from "./MainHome";
 import { canChangeBusinessSettings } from "../utils/rolePermissions";
 import apiClient from "../utils/apiClient";
