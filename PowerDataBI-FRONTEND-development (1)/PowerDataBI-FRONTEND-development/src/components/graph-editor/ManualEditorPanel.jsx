@@ -7,7 +7,7 @@ import StyleEditor from "./sections/StyleEditor";
 import { getDataFields, getMarkType, getEncoding } from "../../utils/vegaSpecParser";
 import { updateMarkType, updateEncoding, updateColor, updateOpacity } from "../../utils/specBuilder";
 
-export default function ManualEditorPanel({ spec, data, onSpecChange, onSave }) {
+export default function ManualEditorPanel({ spec, onSpecChange, onSave }) {
     const [editorMode, setEditorMode] = useState("visual"); // "visual" | "json"
     const [currentSpec, setCurrentSpec] = useState(spec);
 
