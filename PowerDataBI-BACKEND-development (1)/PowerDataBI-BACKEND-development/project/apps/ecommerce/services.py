@@ -83,10 +83,17 @@ def _require(found, *keys):
 
 
 # ---------------------------------------------------------------- RFM
-def rfm_segments(df, found, k=4):
+def rfm_segments(df, found, k=None):
+    """
+    Build RFM customer segments.
+
+    If k is not supplied, evaluate 2-5 clusters and select the valid
+    solution with the highest silhouette score. An explicit k remains
+    supported for callers that need a fixed number of segments.
+    """
     from sklearn.cluster import KMeans
     from sklearn.metrics import silhouette_score
-    from sklearn.preprocessing import StandardScaler
+    from sklearn.preprocessing import RobustScaler
 
     _require(found, "customer", "date")
     d = _with_amount(df, found)
@@ -106,15 +113,62 @@ def rfm_segments(df, found, k=4):
             "monetary": g["_amount"].sum(),
         }
     )
-    if len(rfm) < k * 5:
-        raise ValueError(f"Only {len(rfm)} customers found; need at least {k * 5} for {k} segments.")
 
-    X = StandardScaler().fit_transform(np.log1p(rfm[["recency", "frequency", "monetary"]]))
-    km = KMeans(n_clusters=k, n_init=10, random_state=42).fit(X)
-    rfm["cluster"] = km.labels_
-    sil = float(
-        silhouette_score(X, km.labels_, sample_size=min(5000, len(X)), random_state=42)
-    )
+    # Log transformation reduces the impact of highly skewed purchase values.
+    # RobustScaler is less sensitive to unusually high-spending customers.
+    features = np.log1p(rfm[["recency", "frequency", "monetary"]].clip(lower=0))
+    X = RobustScaler().fit_transform(features)
+
+    if k is not None:
+        candidate_ks = [max(2, min(5, int(k)))]
+    else:
+        candidate_ks = [candidate for candidate in range(2, 6) if len(rfm) >= candidate * 5]
+
+    if not candidate_ks:
+        raise ValueError(
+            f"Only {len(rfm)} customers found; need at least 10 for RFM segmentation."
+        )
+
+    evaluated = []
+    for candidate_k in candidate_ks:
+        if candidate_k >= len(rfm):
+            continue
+        model = KMeans(n_clusters=candidate_k, n_init=20, random_state=42)
+        labels = model.fit_predict(X)
+
+        # Silhouette is undefined when KMeans produces fewer than 2 or
+        # as many distinct labels as customers.
+        unique_labels = np.unique(labels)
+        if len(unique_labels) < 2 or len(unique_labels) >= len(rfm):
+            continue
+
+        score = float(
+            silhouette_score(
+                X,
+                labels,
+                sample_size=min(5000, len(X)),
+                random_state=42,
+            )
+        )
+        evaluated.append(
+            {
+                "k": candidate_k,
+                "score": score,
+                "labels": labels,
+            }
+        )
+
+    if not evaluated:
+        raise ValueError(
+            "Could not create valid customer clusters from these RFM values. "
+            "Check the selected customer, date and amount columns."
+        )
+
+    # Pick the best measured silhouette score, not a hard-coded K=4.
+    best = max(evaluated, key=lambda result: result["score"])
+    k = best["k"]
+    sil = best["score"]
+    rfm["cluster"] = best["labels"]
 
     prof = rfm.groupby("cluster")[["recency", "frequency", "monetary"]].mean()
     score = prof["frequency"].rank() + prof["monetary"].rank() - prof["recency"].rank()
@@ -143,7 +197,9 @@ def rfm_segments(df, found, k=4):
         rfm.sort_values("monetary", ascending=False)
         .head(20)
         .reset_index()
-        .rename(columns={found["customer"]: "customer"})[["customer", "segment", "recency", "frequency", "monetary"]]
+        .rename(columns={found["customer"]: "customer"})[
+            ["customer", "segment", "recency", "frequency", "monetary"]
+        ]
     )
     top["customer"] = top["customer"].astype(str).str.replace(r"\.0$", "", regex=True)
     top["monetary"] = top["monetary"].round(2)
@@ -157,6 +213,11 @@ def rfm_segments(df, found, k=4):
             "snapshot_date": snapshot.strftime("%Y-%m-%d"),
             "k": k,
             "silhouette_score": round(sil, 3),
+            "silhouette_by_k": [
+                {"k": result["k"], "score": round(result["score"], 3)}
+                for result in evaluated
+            ],
+            "selection_method": "best_silhouette",
         },
     }
 
