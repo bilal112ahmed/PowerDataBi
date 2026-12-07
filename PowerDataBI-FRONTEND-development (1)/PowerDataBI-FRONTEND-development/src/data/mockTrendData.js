@@ -210,7 +210,7 @@ March demonstrated stronger sales volume, while November prioritized higher-valu
     created_at: "2025-11-26T06:30:01.770732"
 };
 
-export const getTrendAnalysis = (question) => {
+export const getTrendAnalysis = () => {
     // In a real app, this would use the question to fetch specific analysis
     return new Promise((resolve) => {
         setTimeout(() => {
