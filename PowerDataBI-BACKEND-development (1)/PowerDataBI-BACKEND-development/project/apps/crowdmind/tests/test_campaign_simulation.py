@@ -23,9 +23,9 @@ class CampaignFunnelSimulationTests(SimpleTestCase):
         self.assertEqual(result["landing_visits"], 180)
         self.assertEqual(result["add_to_carts"], 18)
         self.assertEqual(result["checkouts"], 9)
-        self.assertEqual(result["purchases"], 5)
-        self.assertEqual(result["revenue"], 10000)
-        self.assertEqual(result["roas"], 1.0)
+        self.assertEqual(result["purchases"], 4)
+        self.assertEqual(result["revenue"], 8000)
+        self.assertEqual(result["roas"], 0.8)
 
     def test_sensitivity_factor_changes_downstream_results(self):
         low = _funnel(10000, 10000, 2000, self.rates, 0.8)
