@@ -31,7 +31,7 @@ export default function PersonalSettings() {
   };
 
   const validatePhone = (phone) => {
-    const phoneRegex = /^[\d\s\-\+\(\)]+$/;
+    const phoneRegex = /^[\d\s+()-]+$/;
     return phoneRegex.test(phone) && phone.replace(/\D/g, "").length >= 10;
   };
 
@@ -102,9 +102,7 @@ export default function PersonalSettings() {
         const hasUpperCase = /[A-Z]/.test(passwordData.newPassword);
         const hasLowerCase = /[a-z]/.test(passwordData.newPassword);
         const hasNumbers = /\d/.test(passwordData.newPassword);
-        const hasSpecialChar = /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(
-          passwordData.newPassword,
-        );
+        const hasSpecialChar = /[^A-Za-z0-9\s]/.test(passwordData.newPassword);
 
         if (!hasUpperCase || !hasLowerCase || !hasNumbers || !hasSpecialChar) {
           newErrors.newPassword =
