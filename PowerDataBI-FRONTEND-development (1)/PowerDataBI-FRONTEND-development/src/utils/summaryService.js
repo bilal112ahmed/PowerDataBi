@@ -8,12 +8,9 @@ const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /**
  * Generate executive summary
- * @param {Object} options - Generation options
  * @returns {Promise<Object>} Generated summary
  */
-export async function generateSummary(options = {}) {
-  // Options are accepted for API compatibility; mock data is currently fixed.
-  
+export async function generateSummary() {
   await delay(1500); // Simulate AI processing
 
   return {
