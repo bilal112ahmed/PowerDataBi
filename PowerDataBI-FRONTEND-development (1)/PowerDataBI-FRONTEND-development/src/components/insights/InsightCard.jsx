@@ -19,7 +19,7 @@ const iconMap = {
   Sparkles,
 };
 
-export default function InsightCard({ insight, onAction }) {
+export default function InsightCard({ insight }) {
   const [isExpanded, setIsExpanded] = useState(false);
   
   const severityConfig = getSeverityConfig(insight.severity);
