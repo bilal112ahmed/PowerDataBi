@@ -12,7 +12,7 @@ const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
  * @returns {Promise<Object>} Generated summary
  */
 export async function generateSummary(options = {}) {
-  const { period = "current", includeRecommendations = true } = options;
+  // Options are accepted for API compatibility; mock data is currently fixed.
   
   await delay(1500); // Simulate AI processing
 
