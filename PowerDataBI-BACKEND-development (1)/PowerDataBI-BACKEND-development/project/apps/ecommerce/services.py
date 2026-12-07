@@ -85,14 +85,14 @@ def _require(found, *keys):
 # ---------------------------------------------------------------- RFM
 def rfm_segments(df, found, k=None):
     """
-    Build RFM customer segments.
+    Build RFM customer segments by comparing multiple clustering algorithms.
 
-    If k is not supplied, evaluate 2-5 clusters and select the valid
-    solution with the highest silhouette score. An explicit k remains
-    supported for callers that need a fixed number of segments.
+    With no explicit k, evaluate KMeans, Agglomerative Clustering and
+    Gaussian Mixture for K=2..5, then select the best valid silhouette result.
     """
-    from sklearn.cluster import KMeans
+    from sklearn.cluster import AgglomerativeClustering, KMeans
     from sklearn.metrics import silhouette_score
+    from sklearn.mixture import GaussianMixture
     from sklearn.preprocessing import RobustScaler
 
     _require(found, "customer", "date")
@@ -114,8 +114,6 @@ def rfm_segments(df, found, k=None):
         }
     )
 
-    # Log transformation reduces the impact of highly skewed purchase values.
-    # RobustScaler is less sensitive to unusually high-spending customers.
     features = np.log1p(rfm[["recency", "frequency", "monetary"]].clip(lower=0))
     X = RobustScaler().fit_transform(features)
 
@@ -133,30 +131,64 @@ def rfm_segments(df, found, k=None):
     for candidate_k in candidate_ks:
         if candidate_k >= len(rfm):
             continue
-        model = KMeans(n_clusters=candidate_k, n_init=20, random_state=42)
-        labels = model.fit_predict(X)
 
-        # Silhouette is undefined when KMeans produces fewer than 2 or
-        # as many distinct labels as customers.
-        unique_labels = np.unique(labels)
-        if len(unique_labels) < 2 or len(unique_labels) >= len(rfm):
-            continue
+        models = [
+            (
+                "KMeans",
+                KMeans(n_clusters=candidate_k, n_init=20, random_state=42),
+            ),
+            (
+                "Agglomerative",
+                AgglomerativeClustering(n_clusters=candidate_k, linkage="ward"),
+            ),
+            (
+                "GaussianMixture",
+                GaussianMixture(
+                    n_components=candidate_k,
+                    covariance_type="full",
+                    reg_covar=1e-5,
+                    n_init=3,
+                    random_state=42,
+                ),
+            ),
+        ]
 
-        score = float(
-            silhouette_score(
-                X,
-                labels,
-                sample_size=min(5000, len(X)),
-                random_state=42,
-            )
-        )
-        evaluated.append(
-            {
-                "k": candidate_k,
-                "score": score,
-                "labels": labels,
-            }
-        )
+        for model_name, model in models:
+            try:
+                if model_name == "GaussianMixture":
+                    labels = model.fit_predict(X)
+                else:
+                    labels = model.fit_predict(X)
+
+                unique_labels, cluster_counts = np.unique(labels, return_counts=True)
+                if len(unique_labels) < 2 or len(unique_labels) >= len(rfm):
+                    continue
+
+                # Reject degenerate solutions with tiny clusters.
+                if int(cluster_counts.min()) < 5:
+                    continue
+
+                score = float(
+                    silhouette_score(
+                        X,
+                        labels,
+                        sample_size=min(5000, len(X)),
+                        random_state=42,
+                    )
+                )
+                evaluated.append(
+                    {
+                        "k": candidate_k,
+                        "model": model_name,
+                        "score": score,
+                        "labels": labels,
+                        "min_cluster_size": int(cluster_counts.min()),
+                    }
+                )
+            except (ValueError, FloatingPointError, np.linalg.LinAlgError):
+                # A particular algorithm/K can fail on degenerate data;
+                # continue evaluating the remaining valid candidates.
+                continue
 
     if not evaluated:
         raise ValueError(
@@ -164,17 +196,22 @@ def rfm_segments(df, found, k=None):
             "Check the selected customer, date and amount columns."
         )
 
-    # Pick the best measured silhouette score, not a hard-coded K=4.
     best = max(evaluated, key=lambda result: result["score"])
     k = best["k"]
     sil = best["score"]
     rfm["cluster"] = best["labels"]
 
     prof = rfm.groupby("cluster")[["recency", "frequency", "monetary"]].mean()
-    score = prof["frequency"].rank() + prof["monetary"].rank() - prof["recency"].rank()
-    ranked = score.sort_values(ascending=False).index.tolist()
+    rank_score = (
+        prof["frequency"].rank()
+        + prof["monetary"].rank()
+        - prof["recency"].rank()
+    )
+    ranked = rank_score.sort_values(ascending=False).index.tolist()
     names = SEGMENT_NAMES[k]
-    rfm["segment"] = rfm["cluster"].map({c: names[i] for i, c in enumerate(ranked)})
+    rfm["segment"] = rfm["cluster"].map(
+        {cluster_id: names[i] for i, cluster_id in enumerate(ranked)}
+    )
 
     total = float(rfm["monetary"].sum())
     seg = (
@@ -212,12 +249,22 @@ def rfm_segments(df, found, k=None):
             "total_revenue": round(total, 2),
             "snapshot_date": snapshot.strftime("%Y-%m-%d"),
             "k": k,
+            "algorithm": best["model"],
             "silhouette_score": round(sil, 3),
-            "silhouette_by_k": [
-                {"k": result["k"], "score": round(result["score"], 3)}
-                for result in evaluated
+            "silhouette_by_model": [
+                {
+                    "algorithm": result["model"],
+                    "k": result["k"],
+                    "score": round(result["score"], 3),
+                    "smallest_cluster": result["min_cluster_size"],
+                }
+                for result in sorted(
+                    evaluated,
+                    key=lambda item: item["score"],
+                    reverse=True,
+                )
             ],
-            "selection_method": "best_silhouette",
+            "selection_method": "best_valid_silhouette",
         },
     }
 
