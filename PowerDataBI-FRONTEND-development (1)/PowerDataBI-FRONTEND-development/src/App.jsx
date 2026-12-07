@@ -21,6 +21,7 @@ import Dashboard from './pages/Dashboard';
 import EcommercePage from "./pages/EcommercePage";
 import BusinessSimulatorPage from './pages/BusinessSimulatorPage';
 import AutomatedReportPage from './pages/AutomatedReportPage';
+import CrowdMindAIPage from './pages/CrowdMindAIPage';
 
 /**
  * URLNormalizer Component
@@ -83,6 +84,7 @@ export default function App() {
               <Route path="ecommerce" element={<EcommercePage />} />
               <Route path="business-simulator" element={<BusinessSimulatorPage />} />
               <Route path="automated-reports" element={<AutomatedReportPage />} />
+              <Route path="crowdmind-ai" element={<CrowdMindAIPage />} />
             </Route>
 
             {/* Protected Dashboard routes - standalone, NOT nested in MainHome */}

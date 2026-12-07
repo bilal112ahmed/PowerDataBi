@@ -9,6 +9,7 @@ import {
   ShoppingCart,
   Calculator,
   FileBarChart,
+  BrainCircuit,
   Shield,
   Settings as SettingsIcon,
   PanelLeftClose,
@@ -197,6 +198,7 @@ export default function MainHome({ children }) {
     { icon: Shield, label: "Roles and Permissions", path: "/home/roles" },
     { icon: SettingsIcon, label: "Business Settings", path: "/home/settings" },
     { icon: ShoppingCart, label: "E-commerce Analytics", path: "/home/ecommerce" },
+    { icon: BrainCircuit, label: "CrowdMind AI", path: "/home/crowdmind-ai" },
     {
   icon: Calculator,
   label: "Business Simulator",

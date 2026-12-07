@@ -285,10 +285,12 @@ class DatasetViewSet(viewsets.ModelViewSet):
                 message="Dataset has not been ingested yet",
                 status=status.HTTP_404_NOT_FOUND,
             )
+        # Return every dataset column, not only numeric columns. CrowdMind needs
+        # customer IDs, dates, product names and statuses as well as numeric fields.
         cols = (
-            dataset.schema.column_metadata.filter(data_type="numeric")
+            dataset.schema.column_metadata
             .order_by("column_index")
-            .values("column_name")
+            .values("column_name", "data_type")
         )
 
         return CustomResponse.success_response(
