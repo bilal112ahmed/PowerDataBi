@@ -101,7 +101,6 @@ export default function BusinessInformation() {
 
   const totalSteps = questions.length;
   const currentQuestion = questions[currentStep - 1];
-  const progress = (currentStep / totalSteps) * 100;
 
   const handleOptionSelect = (value) => {
     setFormData({ ...formData, [currentQuestion.id]: value });
