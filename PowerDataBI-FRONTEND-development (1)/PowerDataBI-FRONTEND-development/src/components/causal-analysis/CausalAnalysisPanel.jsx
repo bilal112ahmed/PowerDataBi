@@ -839,7 +839,7 @@ export default function CausalAnalysisPanel({
         {/* ── Tabs ── */}
         {analysisData && (
           <div className="border-b border-gray-200 px-4 flex items-center bg-gray-50/50 shrink-0">
-            {TABS.map(({ key, label, icon: Icon }) => (
+            {TABS.map(({ key, label }) => (
               <button
                 key={key}
                 onClick={() => setActiveTab(key)}
