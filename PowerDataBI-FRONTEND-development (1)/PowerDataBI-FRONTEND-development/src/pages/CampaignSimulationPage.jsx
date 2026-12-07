@@ -41,18 +41,51 @@ export default function CampaignSimulationPage() {
   const [notice, setNotice] = useState("");
 
   const loadData = useCallback(async () => {
-    if (!businessId) return;
-    setLoading(true); setError("");
-    try {
-      const [ds, cs] = await Promise.all([
-        getAllDatasets(businessId),
-        apiClient.get("/business/" + businessId + "/crowdmind/campaigns/"),
-      ]);
-      setDatasets((ds.data || []).filter((d) => d.ingestion_status === "completed" && d.is_preprocessed === true));
-      setCampaigns(cs.data?.data || []);
-    } catch (e) {
-      setError(e.response?.data?.message || e.message || "Unable to load campaign data.");
-    } finally { setLoading(false); }
+    if (!businessId) {
+      setDatasets([]);
+      setCampaigns([]);
+      setLoading(false);
+      return;
+    }
+
+    setLoading(true);
+    setError("");
+
+    // Load datasets and saved campaigns independently so a campaign-history
+    // API error cannot leave the dataset selector empty.
+    const [datasetResult, campaignResult] = await Promise.allSettled([
+      getAllDatasets(businessId),
+      apiClient.get("/business/" + businessId + "/crowdmind/campaigns/"),
+    ]);
+
+    if (datasetResult.status === "fulfilled") {
+      const payload = datasetResult.value;
+      const rows = Array.isArray(payload?.data)
+        ? payload.data
+        : Array.isArray(payload?.results)
+          ? payload.results
+          : [];
+      // Campaign simulation reads the original uploaded file. A completed
+      // ingestion status is sufficient; do not additionally require the
+      // is_preprocessed flag to be true.
+      setDatasets(rows.filter(
+        (d) => String(d.ingestion_status || "").toLowerCase() === "completed"
+      ));
+    } else {
+      setDatasets([]);
+      setError(datasetResult.reason?.response?.data?.message ||
+        datasetResult.reason?.message || "Unable to load datasets.");
+    }
+
+    if (campaignResult.status === "fulfilled") {
+      setCampaigns(campaignResult.value.data?.data || []);
+    } else {
+      setCampaigns([]);
+      setError((previous) => previous || campaignResult.reason?.response?.data?.message ||
+        campaignResult.reason?.message || "Unable to load saved campaigns.");
+    }
+
+    setLoading(false);
   }, [businessId]);
 
   useEffect(() => { loadData(); }, [loadData]);
