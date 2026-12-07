@@ -12,6 +12,7 @@ const SESSION_CHECK_INTERVAL = 5 * 60 * 1000; // Check every 5 minutes
  * Custom hook to use auth context
  * @returns {Object} Auth context value
  */
+// eslint-disable-next-line react-refresh/only-export-components
 export const useAuth = () => {
   const context = useContext(AuthContext);
   if (!context) {
