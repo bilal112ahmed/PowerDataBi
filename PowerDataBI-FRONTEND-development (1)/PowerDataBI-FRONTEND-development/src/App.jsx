@@ -38,7 +38,7 @@ function URLNormalizer({ children }) {
     const handleDoubleSlashRedirect = () => {
       // If URL contains /invite/ and we can extract a token, ensure we're on the right route
       const path = window.location.pathname;
-      const tokenMatch = path.match(/\/invite\/([a-f0-9\-]+)/i);
+      const tokenMatch = path.match(/\/invite\/([a-f0-9-]+)/i);
       if (tokenMatch && path !== `/invite/${tokenMatch[1]}`) {
         // Normalize the path
         window.history.replaceState(null, '', `/invite/${tokenMatch[1]}`);
