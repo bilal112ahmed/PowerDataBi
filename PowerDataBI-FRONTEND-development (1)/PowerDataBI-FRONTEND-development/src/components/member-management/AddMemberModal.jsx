@@ -3,13 +3,6 @@ import { X, Loader2, AlertCircle } from "lucide-react";
 import { sendInvitation } from "../../services/memberService";
 import { getRoles } from "../../services/userService";
 
-// Map role names to role IDs - will be updated from API
-const roleIdMap = {
-  owner: 1,
-  partner: 3,
-  analyst: 4,
-};
-
 export default function AddMemberModal({ isOpen, onClose, onAdd, businessId }) {
   const [email, setEmail] = useState("");
   const [role, setRole] = useState("");
