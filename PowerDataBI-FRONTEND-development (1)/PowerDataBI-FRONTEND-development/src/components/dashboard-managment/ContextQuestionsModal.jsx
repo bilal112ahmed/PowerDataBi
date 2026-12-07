@@ -7,7 +7,6 @@ export default function ContextQuestionsModal({
   onClose,
   onBack,
   onSubmit,
-  selectedDatasets,
   initialAnswers = {},
 }) {
   const [answers, setAnswers] = useState(initialAnswers);
