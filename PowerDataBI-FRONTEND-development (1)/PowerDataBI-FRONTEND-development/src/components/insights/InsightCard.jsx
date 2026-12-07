@@ -27,12 +27,6 @@ export default function InsightCard({ insight }) {
   
   const TypeIcon = iconMap[typeConfig.icon] || TrendingUp;
   
-  const handleAction = (action) => {
-    if (onAction) {
-      onAction(insight, action);
-    }
-  };
-
   const formatTimestamp = (timestamp) => {
     if (!timestamp) return "Just now";
     // Handle non-date strings like "just now"
