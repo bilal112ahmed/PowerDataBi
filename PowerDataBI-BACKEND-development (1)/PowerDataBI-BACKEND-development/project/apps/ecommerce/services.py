@@ -130,8 +130,12 @@ def rfm_segments(df, found, k=4):
                 min_cluster_size = int(counts.min()) if len(counts) else 0
                 if len(unique) != n_clusters:
                     raise ValueError("Model returned fewer clusters than requested.")
-                if min_cluster_size < 2:
-                    raise ValueError("A cluster has fewer than 2 customers; silhouette is not reliable.")
+                minimum_allowed = max(2, int(np.ceil(len(rfm) * 0.01)))
+                if min_cluster_size < minimum_allowed:
+                    raise ValueError(
+                        f"A cluster has {min_cluster_size} customers; at least "
+                        f"{minimum_allowed} (1% of customers, minimum 2) are required."
+                    )
                 score = float(silhouette_score(
                     X, labels, sample_size=min(5000, len(X)), random_state=42
                 ))
