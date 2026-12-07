@@ -84,7 +84,9 @@ def _require(found, *keys):
 
 # ---------------------------------------------------------------- RFM
 def rfm_segments(df, found, k=4):
-    from sklearn.cluster import KMeans
+    """Compare clustering algorithms and K values on the actual RFM feature matrix."""
+    from sklearn.cluster import AgglomerativeClustering, KMeans
+    from sklearn.mixture import GaussianMixture
     from sklearn.metrics import silhouette_score
     from sklearn.preprocessing import StandardScaler
 
@@ -99,27 +101,71 @@ def rfm_segments(df, found, k=4):
     snapshot = d["_date"].max() + pd.Timedelta(days=1)
     g = d.groupby(found["customer"])
     frequency = g[found["order"]].nunique() if found["order"] else g["_date"].count()
-    rfm = pd.DataFrame(
-        {
-            "recency": (snapshot - g["_date"].max()).dt.days,
-            "frequency": frequency,
-            "monetary": g["_amount"].sum(),
-        }
-    )
-    if len(rfm) < k * 5:
-        raise ValueError(f"Only {len(rfm)} customers found; need at least {k * 5} for {k} segments.")
+    rfm = pd.DataFrame({
+        "recency": (snapshot - g["_date"].max()).dt.days,
+        "frequency": frequency,
+        "monetary": g["_amount"].sum(),
+    })
+    if len(rfm) < 10:
+        raise ValueError(f"Only {len(rfm)} customers found; need at least 10 for clustering.")
 
     X = StandardScaler().fit_transform(np.log1p(rfm[["recency", "frequency", "monetary"]]))
-    km = KMeans(n_clusters=k, n_init=10, random_state=42).fit(X)
-    rfm["cluster"] = km.labels_
-    sil = float(
-        silhouette_score(X, km.labels_, sample_size=min(5000, len(X)), random_state=42)
-    )
+    algorithms = {
+        "KMeans": lambda n: KMeans(n_clusters=n, n_init=10, random_state=42).fit_predict(X),
+        "Agglomerative": lambda n: AgglomerativeClustering(n_clusters=n, linkage="ward").fit_predict(X),
+        "Gaussian Mixture": lambda n: GaussianMixture(
+            n_components=n, covariance_type="full", n_init=3,
+            random_state=42, reg_covar=1e-6
+        ).fit_predict(X),
+    }
 
+    candidates = []
+    best = None
+    max_k = min(5, len(rfm) // 5)
+    for n_clusters in range(2, max_k + 1):
+        for algorithm, fit_labels in algorithms.items():
+            try:
+                labels = fit_labels(n_clusters)
+                unique, counts = np.unique(labels, return_counts=True)
+                min_cluster_size = int(counts.min()) if len(counts) else 0
+                if len(unique) != n_clusters:
+                    raise ValueError("Model returned fewer clusters than requested.")
+                if min_cluster_size < 2:
+                    raise ValueError("A cluster has fewer than 2 customers; silhouette is not reliable.")
+                score = float(silhouette_score(
+                    X, labels, sample_size=min(5000, len(X)), random_state=42
+                ))
+                if not np.isfinite(score):
+                    raise ValueError("Silhouette score is not finite.")
+                candidate = {
+                    "algorithm": algorithm,
+                    "k": n_clusters,
+                    "silhouette_score": round(score, 4),
+                    "min_cluster_size": min_cluster_size,
+                    "valid": True,
+                }
+                candidates.append(candidate)
+                if best is None or score > best["score"]:
+                    best = {"score": score, "labels": labels, "candidate": candidate}
+            except (ValueError, FloatingPointError, np.linalg.LinAlgError) as exc:
+                candidates.append({
+                    "algorithm": algorithm,
+                    "k": n_clusters,
+                    "silhouette_score": None,
+                    "min_cluster_size": 0,
+                    "valid": False,
+                    "reason": str(exc),
+                })
+
+    if best is None:
+        raise ValueError("No valid clustering model was found for K values 2 to 5.")
+
+    selected = best["candidate"]
+    rfm["cluster"] = best["labels"]
     prof = rfm.groupby("cluster")[["recency", "frequency", "monetary"]].mean()
     score = prof["frequency"].rank() + prof["monetary"].rank() - prof["recency"].rank()
     ranked = score.sort_values(ascending=False).index.tolist()
-    names = SEGMENT_NAMES[k]
+    names = SEGMENT_NAMES[selected["k"]]
     rfm["segment"] = rfm["cluster"].map({c: names[i] for i, c in enumerate(ranked)})
 
     total = float(rfm["monetary"].sum())
@@ -143,9 +189,11 @@ def rfm_segments(df, found, k=4):
         rfm.sort_values("monetary", ascending=False)
         .head(20)
         .reset_index()
-        .rename(columns={found["customer"]: "customer"})[["customer", "segment", "recency", "frequency", "monetary"]]
+        .rename(columns={found["customer"]: "customer"})[
+            ["customer", "segment", "recency", "frequency", "monetary"]
+        ]
     )
-    top["customer"] = top["customer"].astype(str).str.replace(r"\.0$", "", regex=True)
+    top["customer"] = top["customer"].astype(str).str.replace(r"\\.0$", "", regex=True)
     top["monetary"] = top["monetary"].round(2)
 
     return {
@@ -155,8 +203,11 @@ def rfm_segments(df, found, k=4):
             "customers": int(len(rfm)),
             "total_revenue": round(total, 2),
             "snapshot_date": snapshot.strftime("%Y-%m-%d"),
-            "k": k,
-            "silhouette_score": round(sil, 3),
+            "k": int(selected["k"]),
+            "selected_algorithm": selected["algorithm"],
+            "silhouette_score": round(best["score"], 3),
+            "min_cluster_size": selected["min_cluster_size"],
+            "candidate_scores": candidates,
         },
     }
 
