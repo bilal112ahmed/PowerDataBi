@@ -10,6 +10,7 @@ import {
   Calculator,
   FileBarChart,
   BrainCircuit,
+  Activity,
   Shield,
   Settings as SettingsIcon,
   PanelLeftClose,
@@ -199,6 +200,7 @@ export default function MainHome({ children }) {
     { icon: SettingsIcon, label: "Business Settings", path: "/home/settings" },
     { icon: ShoppingCart, label: "E-commerce Analytics", path: "/home/ecommerce" },
     { icon: BrainCircuit, label: "CrowdMind AI", path: "/home/crowdmind-ai" },
+    { icon: Activity, label: "Campaign Simulation", path: "/home/campaign-simulation" },
     {
   icon: Calculator,
   label: "Business Simulator",
