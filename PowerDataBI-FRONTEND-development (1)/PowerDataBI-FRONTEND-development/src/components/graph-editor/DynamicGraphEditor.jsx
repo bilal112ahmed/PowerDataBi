@@ -118,7 +118,7 @@ export default function DynamicGraphEditor({ spec, onSpecChange, onSave }) {
                                 try {
                                     const parsed = JSON.parse(e.target.value);
                                     handleFieldChange("", parsed); // Reset root
-                                } catch (err) {
+                                } catch {
                                     // Invalid JSON, ignore for now
                                 }
                             }}
