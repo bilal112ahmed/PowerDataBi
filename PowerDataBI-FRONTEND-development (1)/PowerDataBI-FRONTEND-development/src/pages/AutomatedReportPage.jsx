@@ -1087,7 +1087,6 @@ export default function AutomatedReportPage() {
     if (!reportData) return;
 
     const navy = "2D2D7E";
-    const lightBlue = "EFF2FF";
     const borderColor = "D9DDEC";
 
     const borders = {
@@ -1587,18 +1586,6 @@ export default function AutomatedReportPage() {
     const currencyStyle = {
       ...valueStyle,
       numFmt: '#,##0.00',
-    };
-
-    const sectionTitleStyle = {
-      font: {
-        bold: true,
-        color: { rgb: navy },
-        sz: 12,
-      },
-      fill: {
-        fgColor: { rgb: lightBlue },
-      },
-      border: thinBorder,
     };
 
     const styleRange = (
