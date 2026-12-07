@@ -58,7 +58,7 @@ export function generateChartId(baseId) {
 /**
  * Duplicate chart in layout
  */
-export function duplicateChart(layouts, chartId, currentBreakpoint) {
+export function duplicateChart(layouts, chartId) {
   const newLayouts = { ...layouts };
   const newId = generateChartId(chartId);
 
