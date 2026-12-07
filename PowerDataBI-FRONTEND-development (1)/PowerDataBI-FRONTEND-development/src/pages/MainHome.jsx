@@ -18,14 +18,13 @@ import {
   LogOut,
   Building2,
 } from "lucide-react";
-import { getUserRoleForBusiness } from "../data/mockBusinessData";
 import { getRoleColor, canManageMembers } from "../utils/rolePermissions";
 import { useAuth } from "../context/AuthContext";
 import apiClient from "../utils/apiClient";
-import { getAllMembers } from "../services/memberService";
 
 
 // Create context for current business
+// eslint-disable-next-line react-refresh/only-export-components
 export const BusinessContext = createContext();
 
 export default function MainHome({ children }) {
@@ -35,10 +34,12 @@ export default function MainHome({ children }) {
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const [currentBusiness, setCurrentBusiness] = useState(null);
   const [businesses, setBusinesses] = useState([]);
-  const [isLoadingBusiness, setIsLoadingBusiness] = useState(false);
+  const isLoadingBusiness = false;
   const [isLoadingBusinesses, setIsLoadingBusinesses] = useState(true);
   const [currentUserRole, setCurrentUserRole] = useState(null);
-  const [currentUserFullName, setCurrentUserFullName] = useState(null);
+  const currentUserFullName = user
+    ? [user.first_name, user.last_name].filter(Boolean).join(" ")
+    : "";
   const location = useLocation();
   const dropdownRef = useRef(null);
   const profileDropdownRef = useRef(null);
