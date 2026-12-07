@@ -12,7 +12,6 @@ export default function AcceptInvitation() {
     const navigate = useNavigate();
     const [status, setStatus] = useState('validating'); // validating, success, error
     const [message, setMessage] = useState('Validating your invitation...');
-    const [invitationData, setInvitationData] = useState(null);
 
     useEffect(() => {
         const validateInvitation = async () => {
@@ -29,7 +28,6 @@ export default function AcceptInvitation() {
 
                 if (result.success && result.data.invitation.valid) {
                     // Valid invitation
-                    setInvitationData(result.data);
 
                     if (result.data.user_acc_exists) {
                         // User already has an account - redirect to login
