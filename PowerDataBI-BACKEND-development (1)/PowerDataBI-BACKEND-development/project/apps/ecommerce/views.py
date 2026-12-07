@@ -51,7 +51,10 @@ class BaseEcommerceView(APIView):
 
 class RFMView(BaseEcommerceView):
     def compute(self, request, df, found):
-        k = max(2, min(5, int(request.query_params.get("k", 4))))
+        # Automatically select the best silhouette score unless the caller
+        # explicitly requests a fixed cluster count with ?k=2..5.
+        raw_k = request.query_params.get("k")
+        k = None if raw_k in (None, "") else max(2, min(5, int(raw_k)))
         return services.rfm_segments(df, found, k)
 
 
