@@ -148,7 +148,7 @@ export const mockExecutiveSummary = {
 /**
  * Get executive summary for a specific period
  */
-export function getExecutiveSummary(period = "current") {
+export function getExecutiveSummary() {
   return mockExecutiveSummary;
 }
 
